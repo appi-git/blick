@@ -14,22 +14,11 @@ clock = pygame.time.Clock()
 
 score = 0
 difficulty = 0
+time_limit = 1000
 
 running = True
 
 start_time=pygame.time.get_ticks()
-
-class TimerBar():
-    def __init__(self):
-        self.width = dim
-        self.height = 50
-        self.border = 20
-        self.color = (0,200,0)
-        self.limit = 1000
-
-
-
-timer_bar = TimerBar()
 
 states = {'MENU':Menu(difficulty),'GAME':Game(difficulty),'GAMEOVER':GameOver()}
 new_state = 'MENU'
@@ -38,7 +27,9 @@ while running:
 
     events = pygame.event.get()
 
-    if current_state!=states[new_state]:
+    [new_state,state] = current_state.event_handler(events)
+
+    if current_state!=states[new_state]: #the state has changed
         current_state=states[new_state]
         print(score)
         if new_state=='GAME':
@@ -49,9 +40,11 @@ while running:
         elif new_state=='GAMEOVER':
             current_state.score=score
         score=0
+        continue
     else:
         if new_state=='MENU':
             states['GAME'].difficulty=current_state.difficulty
+            states['GAME'].time_limit=current_state.time_limit
         elif new_state=='GAME':
             score=current_state.score
 
@@ -59,12 +52,8 @@ while running:
         if event.type == pygame.QUIT:  
             print("quiting")
             running = False
-        elif event.type==pygame.VIDEORESIZE:
-            screen = pygame.display.set_mode((event.w,event.h),pygame.RESIZABLE)
 
-    [new_state,state] = current_state.event_handler(events,timer_bar)
-
-    current_state.render(screen,timer_bar)
+    current_state.render(screen)
 
     pygame.display.flip()
 
